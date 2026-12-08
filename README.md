@@ -12,9 +12,13 @@ GitHub Pages를 켜 두면 아래 주소로도 열 수 있습니다.
 
 https://silverylaker-cmyk.github.io/word/
 
+## 앱으로 설치
+
+Chrome(안드로이드, 컴퓨터)에서 위 주소를 연 뒤 주소창의 설치 아이콘 또는 메뉴의 **앱 설치**를 누르면 보카팝이 독립 앱으로 설치됩니다. 한 번 연 뒤에는 인터넷이 없어도 단어장, 플래시카드, 퀴즈, 짝맞추기를 열 수 있습니다. 사진에서 단어를 읽는 기능은 언어 데이터를 받을 인터넷이 필요합니다.
+
 ## GitHub Pages 설정
 
-이 저장소는 지금 Pages가 꺼져 있습니다. 사이트 주소는 Pages를 켜야 생깁니다.
+사이트 주소는 Pages가 켜져 있을 때 열립니다. 꺼져 있다면 아래에서 다시 켜면 됩니다.
 
 1. 저장소 **Settings** → **Pages**
 2. **Build and deployment**의 Source를 **Deploy from a branch**로 선택
