@@ -86,6 +86,52 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* iOS Safari has no Fullscreen API. This fills the visible viewport instead. */
+    body.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: auto;
+      z-index: 40;
+      background: linear-gradient(135deg, #f5f7ff 0%, #fdf4ff 50%, #f0fdf4 100%);
+    }
+
+    /* Study surfaces grow only while fullscreen is on, so the normal layout stays the same.
+       The deck bar steps aside so the card and its answer buttons stay on screen. */
+    body.is-study-fullscreen #deck-strip {
+      display: none;
+    }
+    body.is-study-fullscreen #fc-stage {
+      width: 100%;
+      max-width: 48rem;
+    }
+    body.is-study-fullscreen #fc-card {
+      height: clamp(260px, calc(100dvh - 26rem), 640px);
+    }
+    body.is-study-fullscreen #fc-front-text {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+    }
+    body.is-study-fullscreen #fc-back-text {
+      font-size: clamp(2rem, 5vw, 4rem);
+    }
+    body.is-study-fullscreen #view-quiz:not(.hidden),
+    body.is-study-fullscreen #view-match:not(.hidden) {
+      max-width: 56rem;
+    }
+    body.is-study-fullscreen #quiz-question-text {
+      font-size: clamp(2.25rem, 5vw, 4.5rem);
+    }
+    body.is-study-fullscreen .match-tile {
+      min-height: 120px;
+    }
+    @media (max-width: 640px) {
+      body.is-study-fullscreen #fc-card {
+        height: clamp(220px, calc(100dvh - 26rem), 460px);
+      }
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
@@ -116,6 +162,10 @@
         </div>
         <button id="btn-sound-toggle" type="button" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="효과음 켜기/끄기" aria-label="효과음 토글">
           <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-fullscreen" type="button" class="flex items-center gap-1.5 p-2 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="전체화면 보기" aria-label="전체화면 보기" aria-pressed="false">
+          <i id="icon-fullscreen" data-lucide="maximize" class="w-4 h-4"></i>
+          <span id="fullscreen-label" class="text-xs font-semibold whitespace-nowrap">전체화면</span>
         </button>
         <button id="btn-open-upload-top" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition">
           <i data-lucide="image-plus" class="w-4 h-4"></i>
@@ -149,7 +199,7 @@
   <!-- Main Container -->
   <main class="max-w-5xl mx-auto px-4 py-6">
     <!-- Deck & Progress Strip -->
-    <section class="bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 p-4 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section id="deck-strip" class="bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 p-4 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-2.5">
         <label for="deck-select" class="text-xs font-bold text-slate-500 uppercase tracking-wider">현재 단어장</label>
         <select id="deck-select" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -1596,6 +1646,70 @@
           saveState();
           renderHeader();
           showToast(state.soundEnabled ? '효과음이 켜졌어요.' : '효과음이 꺼졌어요.');
+        });
+
+        // Fullscreen. Native API when the browser has it; a viewport fill otherwise.
+        const fsBtn = document.getElementById('btn-fullscreen');
+        function nativeFullscreenElement() {
+          return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+        function isStudyFullscreen() {
+          return !!nativeFullscreenElement() || document.body.classList.contains('pseudo-fullscreen');
+        }
+        function syncFullscreenUi() {
+          const on = isStudyFullscreen();
+          document.body.classList.toggle('is-study-fullscreen', on);
+          const icon = document.getElementById('icon-fullscreen');
+          const label = document.getElementById('fullscreen-label');
+          const text = on ? '전체화면 종료' : '전체화면 보기';
+          if (icon) icon.setAttribute('data-lucide', on ? 'minimize' : 'maximize');
+          if (label) label.textContent = on ? '나가기' : '전체화면';
+          fsBtn.title = text;
+          fsBtn.setAttribute('aria-label', text);
+          fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (window.lucide) lucide.createIcons();
+        }
+        function enterPseudoFullscreen() {
+          document.body.classList.add('pseudo-fullscreen');
+          syncFullscreenUi();
+        }
+        async function enterFullscreen() {
+          const el = document.documentElement;
+          const request = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (!request) {
+            enterPseudoFullscreen();
+            return;
+          }
+          try {
+            const result = request.call(el);
+            if (result && typeof result.then === 'function') await result;
+          } catch (e) {
+            enterPseudoFullscreen();
+          }
+          syncFullscreenUi();
+        }
+        async function exitFullscreenMode() {
+          document.body.classList.remove('pseudo-fullscreen');
+          const active = nativeFullscreenElement();
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (active && exit) {
+            try {
+              const result = exit.call(document);
+              if (result && typeof result.then === 'function') await result;
+            } catch (e) {}
+          }
+          syncFullscreenUi();
+        }
+        fsBtn.addEventListener('click', () => {
+          if (isStudyFullscreen()) exitFullscreenMode();
+          else enterFullscreen();
+        });
+        document.addEventListener('fullscreenchange', syncFullscreenUi);
+        document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
+        window.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape' || !isStudyFullscreen()) return;
+          e.preventDefault();
+          exitFullscreenMode();
         });
 
         // Deck controls
