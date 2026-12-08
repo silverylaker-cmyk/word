@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'vocapop-shell-v3';
+const SHELL_CACHE = 'vocapop-shell-v4';
 const CDN_CACHE = 'vocapop-cdn-v1';
 
 const SHELL = [
