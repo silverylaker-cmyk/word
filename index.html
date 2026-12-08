@@ -88,111 +88,186 @@
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
     /* iOS Safari has no Fullscreen API. This fills the visible viewport instead. */
+    :fullscreen,
+    :-webkit-full-screen {
+      background: linear-gradient(135deg, #f5f7ff 0%, #fdf4ff 50%, #f0fdf4 100%);
+    }
     body.pseudo-fullscreen {
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: auto;
       z-index: 40;
       background: linear-gradient(135deg, #f5f7ff 0%, #fdf4ff 50%, #f0fdf4 100%);
     }
+    body.is-study-fullscreen {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+    body.pseudo-fullscreen {
+      height: 100dvh;
+      max-height: 100dvh;
+    }
 
-    /* Study surfaces grow only while fullscreen is on, so the normal layout stays the same.
-       The deck bar steps aside so the card and its answer buttons stay on screen. */
+    /* Fullscreen keeps the exit control and the study controls, and gives the rest to the card. */
+    body.is-study-fullscreen #header-tagline,
+    body.is-study-fullscreen #header-xp-badge,
+    body.is-study-fullscreen #header-streak-badge,
+    body.is-study-fullscreen #btn-open-upload-top,
     body.is-study-fullscreen #deck-strip {
       display: none;
     }
-    body.is-study-fullscreen #fc-stage {
+    body.is-study-fullscreen .header-bar {
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+    }
+    body.is-study-fullscreen .tab-btn {
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+    }
+    body.is-study-fullscreen #fullscreen-label {
+      display: inline;
+    }
+    body.is-study-fullscreen main {
+      flex: 1 1 auto;
+      align-self: center;
       width: 100%;
-      max-width: 48rem;
+      max-width: 72rem;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+      overflow: hidden;
     }
-    body.is-study-fullscreen #fc-card {
-      height: clamp(260px, calc(100dvh - 26rem), 640px);
-    }
-    body.is-study-fullscreen #fc-front-text {
-      font-size: clamp(2.5rem, 6vw, 5rem);
-    }
-    body.is-study-fullscreen #fc-back-text {
-      font-size: clamp(2rem, 5vw, 4rem);
-    }
+    body.is-study-fullscreen #view-words:not(.hidden),
+    body.is-study-fullscreen #view-flashcards:not(.hidden),
     body.is-study-fullscreen #view-quiz:not(.hidden),
     body.is-study-fullscreen #view-match:not(.hidden) {
-      max-width: 56rem;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      max-width: none;
+    }
+    body.is-study-fullscreen #view-words:not(.hidden) {
+      gap: 0.75rem;
+    }
+    body.is-study-fullscreen #word-list-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      align-content: start;
+    }
+    body.is-study-fullscreen #fc-stage:not(.hidden) {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 52rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    body.is-study-fullscreen #fc-card {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 12rem;
+      height: auto;
+    }
+    body.is-study-fullscreen #fc-card .flip-card-inner {
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+    body.is-study-fullscreen #fc-front-text {
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+    }
+    body.is-study-fullscreen #fc-back-text {
+      font-size: clamp(2rem, 5.5vw, 4.25rem);
+    }
+    body.is-study-fullscreen #quiz-panel {
+      flex: 1 1 auto;
     }
     body.is-study-fullscreen #quiz-question-text {
-      font-size: clamp(2.25rem, 5vw, 4.5rem);
+      font-size: clamp(2.25rem, 6vw, 4.75rem);
+    }
+    body.is-study-fullscreen #match-board {
+      flex: 1 1 auto;
+      align-content: stretch;
     }
     body.is-study-fullscreen .match-tile {
-      min-height: 120px;
+      min-height: 18dvh;
     }
-    @media (max-width: 640px) {
-      body.is-study-fullscreen #fc-card {
-        height: clamp(220px, calc(100dvh - 26rem), 460px);
-      }
+    /* Phone widths cannot fit four full labels. Icons stay, names stay on the button title. */
+    @media (max-width: 639px) {
+      .tab-label { display: none; }
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
+    <div class="header-bar max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none">보카팝 <span class="text-indigo-600 font-bold text-xs sm:text-sm">VocaPop</span></h1>
-          <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">이미지로 쏙! 쉽고 재밌는 영단어 암기</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none truncate">보카팝 <span class="text-indigo-600 font-bold text-xs sm:text-sm">VocaPop</span></h1>
+          <p id="header-tagline" class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">이미지로 쏙! 쉽고 재밌는 영단어 암기</p>
         </div>
       </div>
 
       <!-- Stats & Quick Actions -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 text-amber-800 px-2.5 py-1 rounded-full text-xs font-bold" title="경험치 & 레벨">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div id="header-xp-badge" class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 text-amber-800 px-2 sm:px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap" title="경험치 & 레벨">
           <span>⭐</span>
           <span id="header-level">Lv.1</span>
-          <span class="text-amber-500">·</span>
-          <span id="header-xp">0 XP</span>
+          <span class="text-amber-500 hidden sm:inline">·</span>
+          <span id="header-xp" class="hidden sm:inline">0 XP</span>
         </div>
-        <div class="hidden sm:flex items-center gap-1 bg-rose-50 border border-rose-200/80 text-rose-700 px-2.5 py-1 rounded-full text-xs font-bold" title="최고 연속 정답">
+        <div id="header-streak-badge" class="hidden sm:flex items-center gap-1 bg-rose-50 border border-rose-200/80 text-rose-700 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap" title="최고 연속 정답">
           <span>🔥</span>
           <span id="header-streak">0연속</span>
         </div>
-        <button id="btn-sound-toggle" type="button" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="효과음 켜기/끄기" aria-label="효과음 토글">
+        <button id="btn-sound-toggle" type="button" class="shrink-0 p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="효과음 켜기/끄기" aria-label="효과음 토글">
           <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
-        <button id="btn-fullscreen" type="button" class="flex items-center gap-1.5 p-2 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="전체화면 보기" aria-label="전체화면 보기" aria-pressed="false">
+        <button id="btn-fullscreen" type="button" class="shrink-0 flex items-center gap-1.5 p-2 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="전체화면 보기" aria-label="전체화면 보기" aria-pressed="false">
           <i id="icon-fullscreen" data-lucide="maximize" class="w-4 h-4"></i>
-          <span id="fullscreen-label" class="text-xs font-semibold whitespace-nowrap">전체화면</span>
+          <span id="fullscreen-label" class="hidden sm:inline text-xs font-semibold whitespace-nowrap">전체화면</span>
         </button>
-        <button id="btn-open-upload-top" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition">
+        <button id="btn-open-upload-top" type="button" class="shrink-0 flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition whitespace-nowrap" title="이미지 업로드" aria-label="이미지 업로드">
           <i data-lucide="image-plus" class="w-4 h-4"></i>
-          <span>이미지 업로드</span>
+          <span class="hidden sm:inline">이미지 업로드</span>
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-5xl mx-auto px-4 flex items-center gap-1 overflow-x-auto pb-0">
-      <button data-tab="words" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
+    <!-- Navigation Tabs. On a phone the row scrolls so the last label is never stuck half off the screen. -->
+    <nav id="main-tabs" class="max-w-5xl mx-auto px-3 sm:px-4 flex items-center gap-1 overflow-x-auto overscroll-x-contain pb-0">
+      <button data-tab="words" type="button" title="단어장" aria-label="단어장" class="tab-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
         <i data-lucide="book-open" class="w-4 h-4"></i>
-        <span>단어장</span>
+        <span class="tab-label">단어장</span>
         <span id="tab-word-count" class="ml-0.5 text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
       </button>
-      <button data-tab="flashcards" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
+      <button data-tab="flashcards" type="button" title="플래시카드" aria-label="플래시카드" class="tab-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
         <i data-lucide="layers" class="w-4 h-4"></i>
-        <span>플래시카드</span>
+        <span class="tab-label">플래시카드</span>
       </button>
-      <button data-tab="quiz" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
+      <button data-tab="quiz" type="button" title="스피드 퀴즈" aria-label="스피드 퀴즈" class="tab-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
         <i data-lucide="zap" class="w-4 h-4"></i>
-        <span>스피드 퀴즈</span>
+        <span class="tab-label">스피드 퀴즈</span>
       </button>
-      <button data-tab="match" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
+      <button data-tab="match" type="button" title="짝맞추기 게임" aria-label="짝맞추기 게임" class="tab-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap">
         <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-        <span>짝맞추기 게임</span>
+        <span class="tab-label">짝맞추기 게임</span>
       </button>
+      <span class="shrink-0 w-2" aria-hidden="true"></span>
     </nav>
   </header>
 
